@@ -8,6 +8,7 @@ const {
   normalizeCustomerIdentifier,
   normalizeDeliveryAreas,
   validateCustomerRegistration,
+  validateGuestCheckout,
   validateProduct,
   validateProductReview
 } = require("../lib/validation");
@@ -699,14 +700,10 @@ async function handle(req, res) {
 
     if (req.method === "POST" && pathname === "/api/orders") {
       const session = await getSession(req, "customer");
-      if (!session) {
-        sendJson(res, 401, { error: "Sign in to your customer account before placing an order." });
-        return;
-      }
-      const customerRows = await database()`SELECT data FROM customers WHERE id = ${session.customerId}`;
-      if (!customerRows.length) {
-        sendJson(res, 401, { error: "Sign in to your customer account before placing an order." });
-        return;
+      let signedInCustomer = null;
+      if (session) {
+        const customerRows = await database()`SELECT data FROM customers WHERE id = ${session.customerId}`;
+        if (customerRows.length) signedInCustomer = customerRows[0].data;
       }
       let input;
       try {
@@ -719,6 +716,31 @@ async function handle(req, res) {
         || !Array.isArray(input.items) || input.items.length === 0 || input.items.length > 20) {
         sendJson(res, 400, { error: "An order must contain between 1 and 20 cart items." });
         return;
+      }
+      let customer;
+      if (signedInCustomer) {
+        customer = {
+          id: signedInCustomer.id,
+          name: signedInCustomer.name,
+          identifier: signedInCustomer.identifier,
+          address: signedInCustomer.address,
+          location: signedInCustomer.location
+        };
+      } else {
+        const validation = validateGuestCheckout(input.customer);
+        if (validation.error) {
+          sendJson(res, 400, { error: validation.error });
+          return;
+        }
+        customer = {
+          id: null,
+          name: validation.customer.name,
+          identifier: validation.customer.contact,
+          contact: validation.customer.contact,
+          email: validation.customer.email,
+          address: validation.customer.address,
+          location: ""
+        };
       }
       const products = await getProducts();
       const orderItems = [];
@@ -778,13 +800,7 @@ async function handle(req, res) {
       const order = {
         id: crypto.randomUUID(),
         orderNumber: `ZOHD-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
-        customer: {
-          id: customerRows[0].data.id,
-          name: customerRows[0].data.name,
-          identifier: customerRows[0].data.identifier,
-          address: customerRows[0].data.address,
-          location: customerRows[0].data.location
-        },
+        customer,
         items: orderItems,
         subtotal,
         status: ORDER_STATUSES[0],

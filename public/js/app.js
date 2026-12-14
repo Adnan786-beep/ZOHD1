@@ -126,14 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadReviews();
   updateCartUI();
   updateUserUI();
-
-  // Show Auth Modal on first visit
-  if (!localStorage.getItem("zohd_visited")) {
-    setTimeout(() => {
-      openAuthModal();
-      localStorage.setItem("zohd_visited", "true");
-    }, 1200);
-  }
 });
 
 // 1. SAFE FETCH PRODUCTS FROM NODE.JS BACKEND
@@ -388,35 +380,75 @@ function toggleCart(open = null) {
 async function checkoutViaWhatsApp() {
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
   if (!(total > 0)) return alert("Your shopping bag is empty!");
+  toggleCart(false);
+  const modal = document.getElementById("checkout-details-modal");
+  if (modal) {
+    modal.classList.add("active");
+    modal.setAttribute("aria-hidden", "false");
+  }
+}
 
-  let msg = "Hi ZOHD Team! I would like to place an order:\n\n";
-
-  const orderItems = cart.map((item, i) => {
-    const itemTot = item.price * item.quantity;
-    msg += `${i + 1}. *${item.name}*\n   • Variant: ${item.variant}\n   • Qty: ${item.quantity}\n   • Price: ₹${itemTot}\n\n`;
-    return { productName: item.name, variant: item.variant, quantity: item.quantity, price: item.price };
-  });
-
-  msg += `*Subtotal:* ₹${total}\n\nPlease confirm payment details. Thank you!`;
-
-  // Log order to Express Backend asynchronously
-  try {
-    fetch(`${API_BASE_URL}/api/orders`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        customerName: currentUser ? currentUser.name : 'Guest Customer',
-        customerContact: currentUser ? currentUser.identifier : 'WhatsApp Order',
-        items: orderItems,
-        totalAmount: total,
-        type: 'Purchase'
-      })
-    }).catch(err => console.log('Backend log skipped:', err));
-  } catch (e) {
-    // Continue even if backend call fails
+async function handleGuestCheckout(event) {
+  event.preventDefault();
+  const error = document.getElementById("checkout-details-error");
+  const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+  if (error) error.textContent = "";
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving your order...";
   }
 
-  window.open(`https://wa.me/918655903153?text=${encodeURIComponent(msg)}`, "_blank");
+  const customer = {
+    name: document.getElementById("checkout-name").value,
+    contact: document.getElementById("checkout-contact").value,
+    email: document.getElementById("checkout-email").value,
+    address: document.getElementById("checkout-address").value
+  };
+  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  const whatsAppWindow = window.open("about:blank", "_blank");
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({
+        customer,
+        items: cart.map(item => ({
+          productId: item.id,
+          variant: item.variant,
+          quantity: item.quantity
+        }))
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Unable to place your order.");
+    if (!result.order || !result.order.orderNumber) throw new Error("The server did not return an order confirmation.");
+
+    let message = `Hi ZOHD Team! I have placed order *${result.order.orderNumber}*:\n\n`;
+    result.order.items.forEach((item, index) => {
+      message += `${index + 1}. *${item.name}*\n   Variant: ${item.variant}\n   Qty: ${item.quantity}\n   Price: ₹${item.lineTotal}\n\n`;
+    });
+    message += `*Subtotal:* ₹${result.order.subtotal}\n*Customer:* ${customer.name}\n*Contact:* ${customer.contact}\n*Email:* ${customer.email}\n*Deliver to:* ${customer.address}\n\nPlease confirm my order. Thank you!`;
+
+    cart = [];
+    saveCart();
+    updateCartUI();
+    closeModal("checkout-details-modal");
+    if (whatsAppWindow) {
+      whatsAppWindow.location.href = `https://wa.me/918655903153?text=${encodeURIComponent(message)}`;
+    } else {
+      window.location.assign(`https://wa.me/918655903153?text=${encodeURIComponent(message)}`);
+    }
+  } catch (submitError) {
+    if (whatsAppWindow && !whatsAppWindow.closed) whatsAppWindow.close();
+    if (error) error.textContent = submitError.message || "Unable to place your order.";
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Place Order";
+    }
+  }
 }
 
 // TRADE-IN PICKUP REQUEST

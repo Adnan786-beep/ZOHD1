@@ -332,12 +332,41 @@
         <span id="cart-subtotal">₹0</span>
       </div>
       <p style="font-size:0.82rem; color:var(--text-light); margin-bottom:1.2rem;">
-        <i class="fa-solid fa-truck-fast"></i> Sign in before checkout to include your saved delivery address and location in your WhatsApp order.
+        <i class="fa-solid fa-truck-fast"></i> Guest checkout is available. Enter delivery details before placing your order.
       </p>
       <button class="btn btn-whatsapp full-width" type="button" onclick="checkoutViaWhatsApp()" disabled>
         <i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp
       </button>
       <p id="checkout-status" class="checkout-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- GUEST CHECKOUT DETAILS -->
+  <div id="checkout-details-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-body" role="dialog" aria-modal="true" aria-labelledby="checkout-details-heading">
+      <button type="button" class="close-modal-btn" aria-label="Close checkout details" onclick="closeModal('checkout-details-modal')">&times;</button>
+      <h3 id="checkout-details-heading" style="margin-bottom:1.2rem; color:var(--primary-green);">Delivery Details</h3>
+      <p style="color:var(--text-light); margin-bottom:1.2rem;">Enter your details to place the order. Account login is not required.</p>
+      <form onsubmit="handleGuestCheckout(event)">
+        <div class="form-group">
+          <label for="checkout-name">Customer Name <span class="required-mark" aria-label="required">*</span></label>
+          <input type="text" id="checkout-name" autocomplete="name" minlength="2" maxlength="100" required />
+        </div>
+        <div class="form-group">
+          <label for="checkout-contact">Contact Number <span class="required-mark" aria-label="required">*</span></label>
+          <input type="tel" id="checkout-contact" autocomplete="tel" placeholder="+91XXXXXXXXXX" minlength="10" maxlength="15" required />
+        </div>
+        <div class="form-group">
+          <label for="checkout-email">Email ID <span class="required-mark" aria-label="required">*</span></label>
+          <input type="email" id="checkout-email" autocomplete="email" maxlength="254" required />
+        </div>
+        <div class="form-group">
+          <label for="checkout-address">Delivery Address <span class="required-mark" aria-label="required">*</span></label>
+          <textarea id="checkout-address" rows="3" autocomplete="street-address" maxlength="500" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Place Order</button>
+        <p id="checkout-details-error" role="alert" aria-live="polite" style="min-height:1.4rem; margin:0.8rem 0 0; color:#b42318;"></p>
+      </form>
     </div>
   </div>
 

@@ -29,7 +29,7 @@
       margin: 0;
       display: grid;
       place-items: center;
-      padding: 2rem;
+      padding: 1.5rem;
       background:
         radial-gradient(ellipse at 10% 0, rgba(154, 116, 72, 0.08), transparent 30rem),
         linear-gradient(180deg, var(--accent-beige) 0, #fcfbfa 22rem);
@@ -38,9 +38,9 @@
     :focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 3px; }
     .login-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(390px, 0.95fr);
-      width: min(100%, 1040px);
-      min-height: 620px;
+      grid-template-columns: minmax(0, 0.9fr) minmax(400px, 1.1fr);
+      width: min(100%, 1000px);
+      min-height: 560px;
       overflow: hidden;
       border: 1px solid var(--border-color);
       border-radius: 24px;
@@ -51,32 +51,35 @@
     .login-story {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 100%;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.5rem;
       padding: clamp(2rem, 4vw, 3.5rem);
-      color: white;
-      background:
-        linear-gradient(180deg, rgba(20, 42, 30, 0.08) 8%, rgba(20, 42, 30, 0.86) 100%),
-        url("/images/products/family-bamboo-toothbrush-pack-lifestyle.png") center / cover;
+      background: linear-gradient(145deg, var(--accent-beige), #eef2eb);
     }
 
     .story-kicker,
-    .story-note {
-      width: fit-content;
-      padding: 0.55rem 0.85rem;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 30px;
-      background: rgba(28, 59, 43, 0.3);
-      color: white;
+    .form-kicker {
+      margin: 0;
+      color: var(--accent-gold);
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
     }
 
-    .story-copy { max-width: 430px; margin: auto 0; padding: 3rem 0; }
-    .story-copy h2 { margin: 0 0 0.9rem; font-family: "Cinzel", serif; font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 600; line-height: 1.2; }
-    .story-copy p { margin: 0; color: rgba(255, 255, 255, 0.88); line-height: 1.7; }
+    .story-logo {
+      display: block;
+      width: clamp(140px, 17vw, 180px);
+      height: auto;
+      border: 1px solid rgba(28, 59, 43, 0.06);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .story-copy { max-width: 380px; }
+    .story-copy h2 { margin: 0 0 0.75rem; color: var(--primary-green); font-family: "Cinzel", serif; font-size: clamp(1.7rem, 2.8vw, 2.4rem); font-weight: 600; line-height: 1.25; }
+    .story-copy p { margin: 0; color: var(--text-light); line-height: 1.7; }
 
     .login-form-panel {
       display: flex;
@@ -85,10 +88,7 @@
       padding: clamp(2rem, 5vw, 4rem);
     }
 
-    .brand-logo { display: inline-flex; align-items: center; gap: 0.2rem; width: fit-content; margin-bottom: 2rem; text-decoration: none; }
-    .brand-logo img { display: block; width: 76px; height: auto; }
-    .brand-logo span { color: #49321f; font-family: "Cinzel", serif; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.18em; line-height: 1; }
-    .form-kicker { margin: 0 0 0.5rem; color: var(--accent-gold); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+    .form-kicker { margin-bottom: 0.5rem; }
     h1 { margin: 0 0 0.5rem; color: var(--primary-green); font-family: "Cinzel", serif; font-size: 1.9rem; font-weight: 600; }
     .form-intro { margin: 0 0 1.5rem; color: var(--text-light); line-height: 1.6; }
     #admin-login-form { display: grid; gap: 0.9rem; width: min(100%, 320px); }
@@ -107,42 +107,38 @@
     @media (max-width: 760px) {
       body { padding: 1rem; }
       .login-card { grid-template-columns: 1fr; min-height: 0; }
-      .login-story { min-height: 250px; padding: 1.5rem; }
-      .story-copy { max-width: 460px; padding: 1.5rem 0; }
-      .story-copy h2 { font-size: 2rem; }
-      .story-note { display: none; }
+      .login-story { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 0.5rem 1.25rem; padding: 1.5rem; }
+      .story-kicker { grid-column: 1 / -1; }
+      .story-logo { grid-row: span 1; width: 110px; }
+      .story-copy h2 { font-size: 1.7rem; }
       .login-form-panel { padding: 2rem; }
-      .brand-logo { margin-bottom: 1.5rem; }
     }
 
     @media (max-width: 480px) {
       body { padding: 0; }
       .login-card { min-height: 100vh; border: 0; border-radius: 0; }
-      .login-story { min-height: 190px; padding: 1.25rem 1.5rem; }
-      .story-copy { padding: 1rem 0; }
-      .story-copy h2 { font-size: 1.65rem; }
+      .login-story { grid-template-columns: 82px 1fr; gap: 0.5rem 1rem; padding: 1.25rem 1.5rem; }
+      .story-logo { width: 82px; border-radius: 12px; }
+      .story-copy h2 { font-size: 1.35rem; }
+      .story-copy p { font-size: 0.88rem; }
       .login-form-panel { justify-content: flex-start; padding: 1.5rem; }
     }
   </style>
 </head>
 <body>
   <main class="login-card">
-    <section class="login-story" aria-label="ZOHD brand">
-      <span class="story-kicker">ZOHD · House of Sustainables</span>
+    <section class="login-story" aria-label="ZOHD admin information">
+      <p class="story-kicker">Admin portal · House of Sustainables</p>
+      <img class="story-logo" src="/images/zohd-logo.png" alt="ZOHD — House of Sustainables" />
       <div class="story-copy">
-        <h2>A thoughtful store, managed with care.</h2>
-        <p>Manage products, orders, and delivery settings from one place.</p>
+        <h2>Manage your store with care.</h2>
+        <p>Products, customer orders, and delivery settings—together in one place.</p>
       </div>
-      <span class="story-note">Thoughtful essentials for everyday routines</span>
     </section>
     <section class="login-form-panel" aria-labelledby="admin-login-title">
-      <a class="brand-logo" href="/index.html" aria-label="ZOHD home">
-        <img src="/images/zohd-mark.png" alt="" />
-        <span aria-hidden="true">ZOHD</span>
-      </a>
-      <p class="form-kicker">Admin portal</p>
-      <h1 id="admin-login-title">Welcome back</h1>
-      <p class="form-intro">Sign in to manage your ZOHD store.</p>
+      <p class="form-kicker">Secure access</p>
+      <h1 id="admin-login-title">Admin sign in</h1>
+      <p class="form-intro">Sign in with your administrator credentials to continue.</p>
       <form id="admin-login-form">
         <div class="form-field">
           <label for="admin-id">Admin ID</label>

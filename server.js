@@ -4,7 +4,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { normalizeDeliveryAreas, validateProductReview } = require("./lib/validation");
+const { normalizeDeliveryAreas, validateGuestCheckout, validateProductReview } = require("./lib/validation");
 
 const ROOT = __dirname;
 const CATALOG_PATH = path.join(ROOT, "data", "products.json");
@@ -806,11 +806,7 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "POST" && pathname === "/api/orders") {
     const session = getCustomerSession(req);
-    const customer = session && customers.find(account => account.id === session.session.customerId);
-    if (!customer) {
-      sendJson(res, 401, { error: "Sign in to your customer account before placing an order." });
-      return;
-    }
+    const signedInCustomer = session && customers.find(account => account.id === session.session.customerId);
 
     let input;
     try {
@@ -823,6 +819,32 @@ const server = http.createServer(async (req, res) => {
       || !Array.isArray(input.items) || input.items.length === 0 || input.items.length > 20) {
       sendJson(res, 400, { error: "An order must contain between 1 and 20 cart items." });
       return;
+    }
+
+    let customer;
+    if (signedInCustomer) {
+      customer = {
+        id: signedInCustomer.id,
+        name: signedInCustomer.name,
+        identifier: signedInCustomer.identifier,
+        address: signedInCustomer.address,
+        location: signedInCustomer.location
+      };
+    } else {
+      const validation = validateGuestCheckout(input.customer);
+      if (validation.error) {
+        sendJson(res, 400, { error: validation.error });
+        return;
+      }
+      customer = {
+        id: null,
+        name: validation.customer.name,
+        identifier: validation.customer.contact,
+        contact: validation.customer.contact,
+        email: validation.customer.email,
+        address: validation.customer.address,
+        location: ""
+      };
     }
 
     const orderItems = [];

@@ -1130,6 +1130,7 @@
           order.id,
           order.customer.name,
           order.customer.identifier,
+          order.customer.email,
           order.customer.address,
           order.customer.location,
           ...order.items.map(item => item.name)
@@ -1160,7 +1161,7 @@
           </td>
           <td class="order-details">
             <strong>${escapeHtml(order.customer.name)}</strong><br>
-            <small>${escapeHtml(order.customer.identifier)}<br>${escapeHtml(order.customer.address)}<br>${escapeHtml(order.customer.location)}</small>
+            <small>${escapeHtml(order.customer.identifier)}<br>${escapeHtml(order.customer.email || "")}<br>${escapeHtml(order.customer.address)}<br>${escapeHtml(order.customer.location)}</small>
           </td>
           <td>
             <ul class="order-item-list">${order.items.map(item => `
@@ -1190,7 +1191,7 @@
       document.getElementById("order-detail-title").textContent = order.orderNumber;
       document.getElementById("order-detail-number").textContent = `Reference: ${order.id}`;
       document.getElementById("order-detail-content").innerHTML = `
-        <section><h3>Customer</h3><p><strong>${escapeHtml(order.customer.name)}</strong><br>${escapeHtml(order.customer.identifier)}</p></section>
+        <section><h3>Customer</h3><p><strong>${escapeHtml(order.customer.name)}</strong><br>${escapeHtml(order.customer.identifier)}<br>${escapeHtml(order.customer.email || "")}</p></section>
         <section><h3>Delivery address</h3><p>${escapeHtml(order.customer.address)}<br>${escapeHtml(order.customer.location)}</p></section>
         <section><h3>Items</h3><ul>${order.items.map(item => `
           <li>${escapeHtml(item.name)} — ${escapeHtml(item.variant)}, Qty ${item.quantity} · ₹${item.lineTotal}</li>

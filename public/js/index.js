@@ -16,14 +16,7 @@ let featuredProductTimer = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
-  restoreCustomerSession().then(() => {
-    if (!sessionStorage.getItem("zohd_auth_prompted")) {
-      setTimeout(() => {
-        openAuthModal();
-        sessionStorage.setItem("zohd_auth_prompted", "true");
-      }, 1200);
-    }
-  });
+  restoreCustomerSession();
 });
 
 async function loadProducts() {
@@ -835,10 +828,8 @@ async function checkoutViaWhatsApp() {
     return;
   }
   if (!currentUser || !currentUser.id) {
-    if (status) status.textContent = "Please sign in before placing an order so we can save your order and delivery details.";
-    toggleCart(false);
-    openAuthModal();
-    switchAuthMode("login");
+    if (status) status.textContent = "";
+    openCheckoutModal();
     return;
   }
 
@@ -909,6 +900,88 @@ async function checkoutViaWhatsApp() {
     if (button) {
       button.disabled = false;
       button.innerHTML = button.dataset.originalHtml || '<i class="fa-brands fa-whatsapp"></i> Place Order on WhatsApp';
+    }
+  }
+}
+
+function openCheckoutModal() {
+  toggleCart(false);
+  const modal = document.getElementById("checkout-details-modal");
+  if (!modal) return;
+  modal.classList.add("active");
+  modal.setAttribute("aria-hidden", "false");
+  const nameInput = document.getElementById("checkout-name");
+  if (nameInput) nameInput.focus();
+}
+
+async function handleGuestCheckout(event) {
+  event.preventDefault();
+  const status = document.getElementById("checkout-status");
+  const error = document.getElementById("checkout-details-error");
+  const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+  const originalText = submitButton ? submitButton.textContent : "";
+  if (error) error.textContent = "";
+
+  const customer = {
+    name: document.getElementById("checkout-name").value,
+    contact: document.getElementById("checkout-contact").value,
+    email: document.getElementById("checkout-email").value,
+    address: document.getElementById("checkout-address").value
+  };
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Saving your order...";
+  }
+  const whatsAppWindow = window.open("about:blank", "_blank");
+
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer,
+        items: cart.map(item => ({
+          productId: item.id,
+          variant: item.variant,
+          quantity: item.quantity
+        }))
+      })
+    });
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error(`Unable to save your order (HTTP ${response.status}).`);
+    }
+    if (!response.ok) throw new Error(result.error || "Unable to place your order.");
+    if (!result.order || !result.order.orderNumber) throw new Error("The server did not return an order confirmation.");
+
+    const order = result.order;
+    let message = `Hi ZOHD Team! I have placed order *${order.orderNumber}*:\n\n`;
+    order.items.forEach((item, index) => {
+      message += `${index + 1}. *${item.name}*\n   Variant: ${item.variant}\n   Qty: ${item.quantity}\n   Price: ₹${item.lineTotal}\n\n`;
+    });
+    message += `*Subtotal:* ₹${order.subtotal}\n*Customer:* ${order.customer.name}\n*Contact:* ${order.customer.contact || order.customer.identifier}\n*Email:* ${order.customer.email || ""}\n*Deliver to:* ${order.customer.address}\n\nPlease confirm my order. Thank you!`;
+
+    cart = [];
+    savedCart = [];
+    saveCart();
+    closeModal("checkout-details-modal");
+    if (status) status.textContent = `Order ${order.orderNumber} saved. Continue in WhatsApp to confirm it.`;
+    if (whatsAppWindow) {
+      whatsAppWindow.location.href = `https://wa.me/918655903153?text=${encodeURIComponent(message)}`;
+    } else {
+      window.location.assign(`https://wa.me/918655903153?text=${encodeURIComponent(message)}`);
+    }
+  } catch (submitError) {
+    if (whatsAppWindow && !whatsAppWindow.closed) whatsAppWindow.close();
+    if (error) error.textContent = submitError.message || "Unable to place your order.";
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
     }
   }
 }
