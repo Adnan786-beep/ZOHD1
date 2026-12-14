@@ -2105,6 +2105,25 @@
       box-shadow: var(--shadow-lg);
     }
 
+    .close-modal-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: #f1f5f1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      line-height: 1;
+      cursor: pointer;
+      color: var(--text-dark);
+      z-index: 2;
+    }
+
     .auth-tabs {
       display: flex;
       margin-bottom: 1.5rem;
